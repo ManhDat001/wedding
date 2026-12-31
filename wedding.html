@@ -124,14 +124,82 @@
             animation: heartbeat 1.8s infinite;
         }
 
-        /* Album Gallery Aspect Ratio 2:3 */
-        .gallery-card {
-            aspect-ratio: 2 / 3;
+        /* ==================== POLAROID CARD STACK ==================== */
+        .polaroid-stage {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 455px;
+            margin: 0 auto;
+            touch-action: pan-y;
+            user-select: none;
+        }
+        @media (min-width: 640px) {
+            .polaroid-stage {
+                max-width: 370px;
+                height: 495px;
+            }
+        }
+        .polaroid-card {
+            position: absolute;
+            inset: 0;
+            background: #fffdfb;
+            padding: 14px 14px 58px 14px;
+            border-radius: 6px;
+            box-shadow: 0 12px 32px rgba(45, 36, 36, 0.16), 0 2px 8px rgba(139, 38, 53, 0.08);
+            border: 1px solid rgba(197, 160, 89, 0.25);
+            cursor: grab;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, box-shadow 0.3s ease;
+            will-change: transform, opacity;
+        }
+        .polaroid-card:active {
+            cursor: grabbing;
+        }
+        .polaroid-card.dragging {
+            transition: none !important;
+            box-shadow: 0 22px 44px rgba(45, 36, 36, 0.26);
+        }
+        .polaroid-card .polaroid-img-wrap {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 3px;
             background: linear-gradient(135deg, #f3ede4, #e7d9c2);
         }
-        .gallery-card img {
+        .polaroid-card img {
+            width: 100%;
+            height: 100%;
             object-fit: cover;
             object-position: top;
+            pointer-events: none;
+            display: block;
+        }
+        .polaroid-caption {
+            position: absolute;
+            bottom: 12px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .polaroid-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #611823;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .polaroid-count {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #9a7a3a;
+            letter-spacing: 0.08em;
+            flex-shrink: 0;
         }
 
         /* Lightbox & Modal Transitions */
@@ -154,7 +222,7 @@
     <div id="envelope-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-wine-dark text-cream px-4 text-center overflow-hidden">
         <!-- Blurred Wedding Photo Background -->
         <img src="images/KVI04494.jpg"
-             alt=" Mạnh Đạt &  Thu Hà"
+             alt="Mạnh Đạt & Thu Hà"
              onerror="this.style.display='none'"
              class="absolute inset-0 w-full h-full object-cover object-top scale-105 opacity-45 blur-[2px]">
         <!-- Warm Wine Gradient Overlay -->
@@ -170,9 +238,8 @@
             </p>
 
             <!-- Monogram Seal -->
-            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-gold bg-wine-dark/70 backdrop-blur-sm shadow-2xl flex items-center justify-center mb-5">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border border-gold/50 flex items-center justify-center">
-                    <!-- <span class="font-display italic font-semibold text-2xl sm:text-3xl text-gold-light tracking-wider">Đ &amp; H</span> -->
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-gold bg-wine-dark/70 backdrop-blur-sm shadow-2xl flex items-center justify-center mb-5">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border border-gold/50 flex items-center justify-center gap-1.5 whitespace-nowrap text-[#e6c687] font-serif italic text-2xl sm:text-3xl">
                      <div style=" width: 110px; height: 110px;  border: 2px solid #c5a059; border-radius: 50%;outline: 1px solid #c5a059;outline-offset: -6px;
   margin: 0 auto 20px;
   display: flex;
@@ -448,16 +515,40 @@
             </div>
         </section>
 
-        <!-- 6. WEDDING PHOTO ALBUM (10 PHOTOS + LIGHTBOX) -->
-        <section id="album" class="py-16 sm:py-20 px-4 bg-cream">
-            <div class="max-w-5xl mx-auto text-center">
+        <!-- 6. WEDDING PHOTO ALBUM (POLAROID CARD STACK + LIGHTBOX) -->
+        <section id="album" class="py-16 sm:py-20 px-4 bg-cream overflow-hidden">
+            <div class="max-w-4xl mx-auto text-center">
                 <p class="font-display italic text-2xl sm:text-3xl text-gold-dark mb-1 reveal">Khoảnh Khắc Hạnh Phúc</p>
                 <h3 class="font-serif text-2xl sm:text-3xl text-wine uppercase tracking-wider mb-2 reveal">Album Ảnh Cưới</h3>
-                <p class="text-xs sm:text-sm text-charcoal/70 mb-3 reveal">Chạm vào từng bức ảnh để phóng to xem trọn vẹn</p>
+                <p class="text-xs sm:text-sm text-charcoal/70 mb-3 reveal">Kéo / vuốt ảnh sang trái hoặc phải để lật • Chạm vào ảnh để phóng to</p>
                 <div class="w-32 ornament-line mx-auto mb-10 reveal"></div>
 
-                <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 reveal">
-                    <!-- Rendered dynamically by JS for clean Lightbox indexing -->
+                <!-- Polaroid Stack Stage -->
+                <div class="relative flex flex-col items-center reveal">
+                    <div id="polaroid-stage" class="polaroid-stage">
+                        <!-- Polaroid cards rendered dynamically by JS -->
+                    </div>
+
+                    <!-- Navigation Controls -->
+                    <div class="flex items-center justify-center gap-5 mt-8">
+                        <button id="polaroid-prev" type="button" aria-label="Ảnh trước" class="w-11 h-11 rounded-full bg-white border border-gold/60 text-wine shadow-md hover:bg-wine hover:text-cream hover:border-wine transition-all flex items-center justify-center cursor-pointer">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+
+                        <button id="polaroid-zoom" type="button" title="Phóng to ảnh hiện tại" class="px-5 py-2 rounded-full bg-white border border-gold/60 text-gold-dark text-xs font-semibold uppercase tracking-wider shadow-sm hover:bg-gold hover:text-white transition-all flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i>
+                            <span>Xem lớn</span>
+                        </button>
+
+                        <button id="polaroid-next" type="button" aria-label="Ảnh tiếp theo" class="w-11 h-11 rounded-full bg-white border border-gold/60 text-wine shadow-md hover:bg-wine hover:text-cream hover:border-wine transition-all flex items-center justify-center cursor-pointer">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Dots Indicator -->
+                    <div id="polaroid-dots" class="flex items-center justify-center flex-wrap gap-2 mt-5">
+                        <!-- Generated by JS -->
+                    </div>
                 </div>
             </div>
         </section>
@@ -546,23 +637,19 @@
 
     <!-- ==================== LIGHTBOX OVERLAY ==================== -->
     <div id="lightbox" class="modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-black/92 p-4 opacity-0 invisible">
-        <!-- Close Button -->
         <button id="lightbox-close" aria-label="Đóng" class="absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 rounded-full bg-white/15 hover:bg-wine text-white flex items-center justify-center transition-colors cursor-pointer z-10">
             <i class="fa-solid fa-xmark text-xl"></i>
         </button>
 
-        <!-- Prev Button -->
         <button id="lightbox-prev" aria-label="Ảnh trước" class="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-gold text-white flex items-center justify-center transition-colors cursor-pointer z-10">
             <i class="fa-solid fa-chevron-left text-lg"></i>
         </button>
 
-        <!-- Image Container -->
         <div class="flex flex-col items-center max-w-[92vw] max-h-[88vh]">
             <img id="lightbox-img" src="" alt="Ảnh cưới phóng to" class="max-w-full max-h-[80vh] rounded-xl shadow-2xl object-contain">
             <p id="lightbox-caption" class="text-cream/85 text-xs sm:text-sm mt-3 tracking-wide"></p>
         </div>
 
-        <!-- Next Button -->
         <button id="lightbox-next" aria-label="Ảnh sau" class="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-gold text-white flex items-center justify-center transition-colors cursor-pointer z-10">
             <i class="fa-solid fa-chevron-right text-lg"></i>
         </button>
@@ -577,7 +664,7 @@
 
             <div class="text-center mb-6">
                 <p class="font-display italic text-2xl text-gold-dark">Hộp Mừng Cưới</p>
-                <h4 class="font-serif text-xl sm:text-2xl text-wine font-bold">Mạnh Đạt &amp; Thu Hà</h4>                
+                <h4 class="font-serif text-xl sm:text-2xl text-wine font-bold">Mạnh Đạt &amp; Thu Hà</h4>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -658,7 +745,7 @@
             document.body.removeChild(ta);
         }
 
-        // 3. Background Audio Control (<audio id="bgMusic">)
+        // 3. Background Audio Control
         const bgMusic = document.getElementById('bgMusic');
         const musicBtn = document.getElementById('music-toggle');
         const musicIcon = document.getElementById('music-icon');
@@ -717,7 +804,7 @@
             }
         }
 
-        // 6. Countdown Timer (Target: 23/01/2027 12:00:00 GMT+7)
+        // 6. Countdown Timer
         function updateCountdown() {
             const target = new Date('2027-01-23T12:00:00+07:00').getTime();
             const now = Date.now();
@@ -734,7 +821,6 @@
         // 7. January 2027 Calendar
         function renderCalendar() {
             const grid = document.getElementById('calendar-grid');
-            // Jan 1, 2027 is Friday -> 4 empty cells (Mon-Thu)
             for (let i = 0; i < 4; i++) grid.appendChild(document.createElement('div'));
             for (let day = 1; day <= 31; day++) {
                 const cell = document.createElement('div');
@@ -750,7 +836,7 @@
         }
         renderCalendar();
 
-        // 8. Wedding Album (10 Photos) & Lightbox with Prev/Next
+        // 8. POLAROID CARD STACK ALBUM (10 Photos) & LIGHTBOX
         const albumPhotos = [
             { src: 'images/KVI03038.jpg', alt: 'Cù Mạnh Đạt & Nguyễn Thị Thu Hà - 1' },
             { src: 'images/KVI03128.jpg', alt: 'Cù Mạnh Đạt & Nguyễn Thị Thu Hà - 2' },
@@ -764,16 +850,157 @@
             { src: 'images/KVI04499.jpg', alt: 'Cổ phục cưới - 4' },
         ];
 
-        const galleryGrid = document.getElementById('gallery-grid');
-        albumPhotos.forEach((photo, idx) => {
-            const card = document.createElement('button');
-            card.type = 'button';
-            card.className = 'gallery-card rounded-2xl overflow-hidden shadow-md border border-gold/25 hover:shadow-xl hover:border-gold transition-all duration-300 group cursor-pointer focus:outline-none';
-            card.innerHTML = `<img src="${photo.src}" alt="${photo.alt}" loading="lazy" onerror="this.src=fallbackSvg('Ảnh cưới ${idx + 1}')" class="w-full h-full transition-transform duration-500 group-hover:scale-105">`;
-            card.addEventListener('click', () => openLightbox(idx));
-            galleryGrid.appendChild(card);
+        const polaroidStage = document.getElementById('polaroid-stage');
+        const polaroidDots = document.getElementById('polaroid-dots');
+        const tilts = [-3.2, 2.5, -1.8, 3.0, -2.2, 1.9, -2.8, 2.2, -1.5, 2.6];
+        let activeIdx = 0;
+
+        // Build Polaroid cards & Dots
+        const cardEls = albumPhotos.map((photo, idx) => {
+            const card = document.createElement('div');
+            card.className = 'polaroid-card';
+            card.innerHTML = `
+                <div class="polaroid-img-wrap">
+                    <img src="${photo.src}" alt="${photo.alt}" loading="lazy" onerror="this.src=fallbackSvg('Ảnh cưới ${idx + 1}')">
+                </div>
+                <div class="polaroid-caption">
+                    <span class="polaroid-title">${photo.alt}</span>
+                    <span class="polaroid-count">${idx + 1} / ${albumPhotos.length}</span>
+                </div>
+            `;
+            polaroidStage.appendChild(card);
+
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.ariaLabel = `Xem ảnh ${idx + 1}`;
+            dot.className = 'h-2 rounded-full transition-all duration-300 cursor-pointer';
+            dot.addEventListener('click', () => {
+                activeIdx = idx;
+                layoutPolaroids();
+            });
+            polaroidDots.appendChild(dot);
+
+            return card;
         });
 
+        const dotEls = Array.from(polaroidDots.children);
+
+        function layoutPolaroids() {
+            const total = albumPhotos.length;
+            cardEls.forEach((card, i) => {
+                const offset = (i - activeIdx + total) % total;
+                card.classList.remove('dragging');
+                if (offset === 0) {
+                    card.style.zIndex = 30;
+                    card.style.opacity = 1;
+                    card.style.pointerEvents = 'auto';
+                    card.style.transform = `translate3d(0, 0, 0) rotate(${tilts[i] * 0.45}deg) scale(1)`;
+                } else if (offset === 1) {
+                    card.style.zIndex = 20;
+                    card.style.opacity = 0.96;
+                    card.style.pointerEvents = 'none';
+                    card.style.transform = `translate3d(14px, 8px, 0) rotate(${tilts[i]}deg) scale(0.96)`;
+                } else if (offset === 2) {
+                    card.style.zIndex = 10;
+                    card.style.opacity = 0.9;
+                    card.style.pointerEvents = 'none';
+                    card.style.transform = `translate3d(-14px, 14px, 0) rotate(${tilts[i]}deg) scale(0.92)`;
+                } else if (offset === 3) {
+                    card.style.zIndex = 5;
+                    card.style.opacity = 0.6;
+                    card.style.pointerEvents = 'none';
+                    card.style.transform = `translate3d(6px, 20px, 0) rotate(${tilts[i]}deg) scale(0.88)`;
+                } else {
+                    card.style.zIndex = 1;
+                    card.style.opacity = 0;
+                    card.style.pointerEvents = 'none';
+                    card.style.transform = `translate3d(0, 24px, 0) rotate(0deg) scale(0.85)`;
+                }
+            });
+
+            dotEls.forEach((dot, i) => {
+                if (i === activeIdx) {
+                    dot.className = 'h-2 w-6 rounded-full bg-wine transition-all duration-300 cursor-pointer';
+                } else {
+                    dot.className = 'h-2 w-2 rounded-full bg-gold/45 hover:bg-gold transition-all duration-300 cursor-pointer';
+                }
+            });
+        }
+
+        function goNextPolaroid() {
+            const topCard = cardEls[activeIdx];
+            topCard.style.transform = 'translate3d(125%, -20px, 0) rotate(18deg)';
+            topCard.style.opacity = 0;
+            setTimeout(() => {
+                activeIdx = (activeIdx + 1) % albumPhotos.length;
+                layoutPolaroids();
+            }, 220);
+        }
+
+        function goPrevPolaroid() {
+            const topCard = cardEls[activeIdx];
+            topCard.style.transform = 'translate3d(-125%, -20px, 0) rotate(-18deg)';
+            topCard.style.opacity = 0;
+            setTimeout(() => {
+                activeIdx = (activeIdx - 1 + albumPhotos.length) % albumPhotos.length;
+                layoutPolaroids();
+            }, 220);
+        }
+
+        document.getElementById('polaroid-next').addEventListener('click', goNextPolaroid);
+        document.getElementById('polaroid-prev').addEventListener('click', goPrevPolaroid);
+        document.getElementById('polaroid-zoom').addEventListener('click', () => openLightbox(activeIdx));
+
+        // Drag / Swipe & Tap-to-Zoom support
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let deltaX = 0;
+        let activeDragCard = null;
+
+        polaroidStage.addEventListener('pointerdown', (e) => {
+            activeDragCard = cardEls[activeIdx];
+            if (!activeDragCard) return;
+            isDragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            deltaX = 0;
+            activeDragCard.classList.add('dragging');
+            polaroidStage.setPointerCapture(e.pointerId);
+        });
+
+        polaroidStage.addEventListener('pointermove', (e) => {
+            if (!isDragging || !activeDragCard) return;
+            deltaX = e.clientX - startX;
+            const deltaY = (e.clientY - startY) * 0.25;
+            const rot = deltaX * 0.06;
+            activeDragCard.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0) rotate(${rot}deg)`;
+        });
+
+        function endDrag() {
+            if (!isDragging || !activeDragCard) return;
+            isDragging = false;
+            const movedX = deltaX;
+            activeDragCard.classList.remove('dragging');
+            if (Math.abs(movedX) < 8) {
+                layoutPolaroids();
+                openLightbox(activeIdx);
+            } else if (movedX > 85) {
+                goNextPolaroid();
+            } else if (movedX < -85) {
+                goPrevPolaroid();
+            } else {
+                layoutPolaroids();
+            }
+            activeDragCard = null;
+        }
+
+        polaroidStage.addEventListener('pointerup', endDrag);
+        polaroidStage.addEventListener('pointercancel', endDrag);
+
+        layoutPolaroids();
+
+        // Lightbox Controls
         let currentPhotoIndex = 0;
         const lightbox = document.getElementById('lightbox');
         const lightboxImg = document.getElementById('lightbox-img');
